@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruang Jeda</title>
+<meta name="description" content="Self-assessment kesehatan mental untuk mahasiswa berbasis DASS-21, lengkap dengan skor otomatis, saran, dan kontak bantuan darurat.">
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+
+<style>
+  /* ---------- Tokens ---------- */
+  :root{
+    --bg: #F1F4F0;
+    --bg-grain: #EAEEE8;
+    --surface: #FFFFFF;
+    --surface-sunken: #F6F8F4;
+    --border: #DCE3DA;
+    --ink: #1E2723;
+    --ink-secondary: #56635B;
+    --ink-faint: #8A968D;
+
+    --accent: #1F6F63;
+    --accent-strong: #164F46;
+    --accent-soft: #DDEEE8;
+    --accent-soft-border: #BFDFD5;
+    --on-accent: #F5FBF8;
+
+    --st-normal: #2F8F5B;
+    --st-normal-soft: #E3F3E9;
+    --st-ringan: #B4870B;
+    --st-ringan-soft: #F7EFD9;
+    --st-sedang: #C06A15;
+    --st-sedang-soft: #F8E7D6;
+    --st-berat: #BD4A28;
+    --st-berat-soft: #F7DFD6;
+    --st-sangat: #9A2E2E;
+    --st-sangat-soft: #F3DBDA;
+
+    --shadow: 0 1px 2px rgba(30,39,35,.06), 0 8px 24px -12px rgba(30,39,35,.18);
+    --radius-l: 20px;
+    --radius-m: 14px;
+    --radius-s: 9px;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg: #121B17;
+      --bg-grain: #16211C;
+      --surface: #1A2620;
+      --surface-sunken: #16201B;
+      --border: #2B3A32;
+      --ink: #EAF1EC;
+      --ink-secondary: #A9BDB1;
+      --ink-faint: #798A80;
+
+      --accent: #5BC1A8;
+      --accent-strong: #7FD4BE;
+      --accent-soft: #1F3830;
+      --accent-soft-border: #2E4F44;
+      --on-accent: #0E1712;
+
+      --st-normal: #59C288;
+      --st-normal-soft: #1B3226;
+      --st-ringan: #E2B542;
+      --st-ringan-soft: #362D16;
+      --st-sedang: #EF9A52;
+      --st-sedang-soft: #3A2A17;
+      --st-berat: #EC7F5C;
+      --st-berat-soft: #3D2620;
+      --st-sangat: #EF7A7A;
+      --st-sangat-soft: #3E2223;
+
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg: #121B17;
+    --bg-grain: #16211C;
+    --surface: #1A2620;
+    --surface-sunken: #16201B;
+    --border: #2B3A32;
+    --ink: #EAF1EC;
+    --ink-secondary: #A9BDB1;
+    --ink-faint: #798A80;
+
+    --accent: #5BC1A8;
+    --accent-strong: #7FD4BE;
+    --accent-soft: #1F3830;
+    --accent-soft-border: #2E4F44;
+    --on-accent: #0E1712;
+
+    --st-normal: #59C288;
+    --st-normal-soft: #1B3226;
+    --st-ringan: #E2B542;
+    --st-ringan-soft: #362D16;
+    --st-sedang: #EF9A52;
+    --st-sedang-soft: #3A2A17;
+    --st-berat: #EC7F5C;
+    --st-berat-soft: #3D2620;
+    --st-sangat: #EF7A7A;
+    --st-sangat-soft: #3E2223;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.55);
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(1200px 600px at 50% -10%, var(--bg-grain), var(--bg));
+    color: var(--ink);
+    font-family: "Karla", ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  h1,h2,h3{ font-family:"Fraunces", Georgia, serif; font-weight:600; letter-spacing:-.01em; text-wrap: balance; margin:0; }
+  p{ margin:0; }
+  button{ font-family:inherit; }
+  ::selection{ background: var(--accent-soft); }
+  a{ color: var(--accent-strong); }
+  *:focus-visible{ outline: 2.5px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+
+  .num{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .eyebrow{ font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.72rem; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-faint); }
+
+  /* ---------- Shell ---------- */
+  .shell{ max-width: 760px; margin: 0 auto; padding: 20px 20px 64px; }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 6px 2px 26px;
+  }
+  .brand{ display:flex; align-items:baseline; gap:9px; }
+  .brand .mark{ width:11px; height:11px; border-radius:50%; background: var(--accent); flex:none; }
+  .brand span{ font-family:"Fraunces", serif; font-weight:600; font-size:1.15rem; }
+  .help-btn{
+    display:flex; align-items:center; gap:7px;
+    background: var(--st-sangat-soft); color: var(--st-sangat);
+    border:1px solid color-mix(in srgb, var(--st-sangat) 35%, transparent);
+    padding: 8px 13px; border-radius: 999px; font-size:.83rem; font-weight:600;
+    cursor:pointer;
+  }
+  .help-btn:hover{ filter:brightness(0.97); }
+  .help-btn svg{ width:14px; height:14px; flex:none; }
+
+  .progresswrap{ display:none; margin: 0 2px 30px; }
+  .progresswrap.show{ display:block; }
+  .progress-track{ height:6px; border-radius:999px; background: var(--border); overflow:hidden; }
+  .progress-fill{ height:100%; background: var(--accent); border-radius:999px; transition: width .35s ease; }
+  .progress-label{ display:flex; justify-content:space-between; margin-top:8px; font-size:.78rem; color:var(--ink-faint); }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: rise .4s ease; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-l);
+    box-shadow: var(--shadow); padding: 34px;
+  }
+  @media (max-width:560px){ .card{ padding:24px 20px; } }
+
+  /* ---------- Intro ---------- */
+  .intro-title{ font-size: 2.1rem; margin-bottom:14px; }
+  .intro-lede{ color: var(--ink-secondary); font-size:1.03rem; max-width:56ch; margin-bottom: 26px; }
+  .meta-row{ display:flex; gap:22px; flex-wrap:wrap; margin-bottom:28px; }
+  .meta-item{ display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--ink-secondary); }
+  .meta-item svg{ width:16px; height:16px; color:var(--accent); flex:none; }
+
+  .notice{
+    border-radius: var(--radius-m); padding: 16px 18px; font-size:.9rem;
+    display:flex; gap:12px; align-items:flex-start; margin-bottom:16px;
+  }
+  .notice svg{ width:18px; height:18px; flex:none; margin-top:1px; }
+  .notice-b{ line-height:1.5; }
+  .notice-b strong{ display:block; margin-bottom:2px; font-family:"Fraunces",serif; font-weight:600; font-size:.98rem; }
+  .notice.info{ background: var(--accent-soft); color: var(--accent-strong); border:1px solid var(--accent-soft-border); }
+  .notice.info svg{ color:var(--accent-strong); }
+  .notice.warn{ background: var(--st-sangat-soft); color: var(--st-sangat); border:1px solid color-mix(in srgb, var(--st-sangat) 30%, transparent); }
+  .notice.warn svg{ color: var(--st-sangat); }
+  .notice.warn strong{ color: var(--st-sangat); }
+
+  .about-list{ margin: 22px 0 30px; padding:0; list-style:none; display:grid; gap:12px; }
+  .about-list li{ display:flex; gap:12px; font-size:.92rem; color:var(--ink-secondary); }
+  .about-list li svg{ width:17px; height:17px; color:var(--accent); flex:none; margin-top:2px; }
+
+  .btn{
+    appearance:none; border:none; cursor:pointer; border-radius: 999px;
+    font-weight:700; font-size:.96rem; padding: 14px 26px;
+    display:inline-flex; align-items:center; gap:9px; transition: transform .12s ease, filter .15s ease;
+  }
+  .btn:active{ transform: scale(.98); }
+  .btn-primary{ background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover{ filter:brightness(1.06); }
+  .btn-primary:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn-ghost{ background:transparent; color: var(--ink-secondary); border:1px solid var(--border); }
+  .btn-ghost:hover{ background: var(--surface-sunken); }
+  .btn-block{ width:100%; justify-content:center; }
+  .btn svg{ width:16px; height:16px; }
+
+  /* ---------- Quiz ---------- */
+  .q-dim{ font-size:.72rem; }
+  .q-text{ font-size:1.5rem; margin: 10px 0 8px; max-width:30ch; }
+  .q-sub{ color:var(--ink-faint); font-size:.85rem; margin-bottom:26px; }
+  .options{ display:grid; gap:10px; margin-bottom: 30px; }
+  .opt{
+    text-align:left; width:100%; border-radius: var(--radius-m); border:1.5px solid var(--border);
+    background: var(--surface-sunken); padding: 14px 16px; cursor:pointer;
+    display:flex; align-items:center; gap:13px; font-size:.92rem; color:var(--ink);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .opt:hover{ border-color: var(--accent-soft-border); }
+  .opt .dot{ width:20px; height:20px; border-radius:50%; border:1.5px solid var(--ink-faint); flex:none; position:relative; }
+  .opt .dot::after{ content:""; position:absolute; inset:4px; border-radius:50%; background:var(--accent); opacity:0; }
+  .opt.selected{ border-color: var(--accent); background: var(--accent-soft); }
+  .opt.selected .dot{ border-color: var(--accent); }
+  .opt.selected .dot::after{ opacity:1; }
+  .opt .val{ font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--ink-faint); flex:none; width:14px; }
+
+  .qnav{ display:flex; justify-content:space-between; gap:12px; align-items:center; }
+  .dimtag{
+    display:inline-flex; padding:4px 10px; border-radius:999px; font-size:.7rem; font-weight:700;
+    letter-spacing:.04em; text-transform:uppercase; background:var(--accent-soft); color:var(--accent-strong);
+  }
+
+  /* ---------- Results ---------- */
+  .res-title{ font-size:1.9rem; margin-bottom:8px; }
+  .res-lede{ color:var(--ink-secondary); margin-bottom:24px; max-width:52ch; }
+
+  .crisis{
+    border-radius: var(--radius-m); padding:20px 22px; margin-bottom:26px; border:1.5px solid;
+  }
+  .crisis.flagged{ background: var(--st-sangat-soft); border-color: color-mix(in srgb, var(--st-sangat) 45%, transparent); }
+  .crisis.calm{ background: var(--accent-soft); border-color: var(--accent-soft-border); }
+  .crisis-head{ display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+  .crisis-head svg{ width:19px; height:19px; flex:none; }
+  .crisis.flagged .crisis-head svg, .crisis.flagged .crisis-head h3{ color: var(--st-sangat); }
+  .crisis.calm .crisis-head svg, .crisis.calm .crisis-head h3{ color: var(--accent-strong); }
+  .crisis-head h3{ font-size:1.08rem; }
+  .crisis p{ font-size:.9rem; color:var(--ink-secondary); margin-bottom:14px; }
+  .hotlines{ display:grid; gap:10px; }
+  .hotline{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-s);
+    padding:11px 14px; flex-wrap:wrap;
+  }
+  .hotline .h-name{ font-weight:700; font-size:.87rem; }
+  .hotline .h-desc{ font-size:.78rem; color:var(--ink-faint); }
+  .hotline .h-num{ font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:.85rem; color:var(--accent-strong); white-space:nowrap; }
+
+  .scorecards{ display:grid; gap:16px; margin: 26px 0; }
+  .scorecard{ border:1px solid var(--border); border-radius: var(--radius-m); padding:20px 22px; background:var(--surface-sunken); }
+  .sc-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; }
+  .sc-name{ font-family:"Fraunces",serif; font-weight:600; font-size:1.15rem; }
+  .sc-score{ text-align:right; }
+  .sc-score .n{ font-family:"IBM Plex Mono",monospace; font-size:1.3rem; font-weight:600; }
+  .sc-score .max{ font-size:.72rem; color:var(--ink-faint); }
+  .sc-badge{
+    display:inline-block; margin-top:4px; padding:3px 11px; border-radius:999px;
+    font-size:.72rem; font-weight:700;
+  }
+  .meter{ position:relative; height:10px; border-radius:999px; overflow:hidden; display:flex; margin: 6px 0 8px; background:var(--border); }
+  .meter .seg{ height:100%; }
+  .meter .marker{
+    position:absolute; top:-4px; width:3px; height:18px; background: var(--ink);
+    border-radius:2px; transform:translateX(-1.5px);
+  }
+  .meter-labels{ display:flex; justify-content:space-between; font-size:.66rem; color:var(--ink-faint); margin-bottom:14px; }
+  .sc-text{ font-size:.88rem; color:var(--ink-secondary); }
+
+  .disclaimer{
+    display:flex; gap:12px; align-items:flex-start; background: var(--surface-sunken);
+    border:1px dashed var(--border); border-radius: var(--radius-m); padding:16px 18px; margin: 26px 0;
+    font-size:.83rem; color:var(--ink-secondary);
+  }
+  .disclaimer svg{ width:17px; height:17px; flex:none; margin-top:1px; color:var(--ink-faint); }
+
+  .res-actions{ display:flex; gap:12px; flex-wrap:wrap; }
+
+  .footnote{ text-align:center; color:var(--ink-faint); font-size:.74rem; margin-top:34px; line-height:1.7; }
+  .footnote a{ color:var(--ink-faint); text-decoration:underline; }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    display:none; position:fixed; inset:0; background: color-mix(in srgb, var(--ink) 45%, transparent);
+    align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal-backdrop.show{ display:flex; }
+  .modal{ background: var(--surface); border-radius: var(--radius-l); max-width:480px; width:100%; padding:28px; box-shadow: var(--shadow); border:1px solid var(--border); max-height:88vh; overflow:auto; }
+  .modal-close{ float:right; background:none; border:none; cursor:pointer; color:var(--ink-faint); font-size:1.3rem; line-height:1; padding:4px; }
+</style>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="brand"><span class="mark"></span><span>Ruang Jeda</span></div>
+    <button class="help-btn" id="btnHelpTop" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      Butuh bantuan segera?
+    </button>
+  </div>
+
+  <div class="progresswrap" id="progressWrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label"><span id="progressText">Pertanyaan 1 dari 21</span><span>~4 menit</span></div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="screen active" id="screen-intro">
+    <div class="card">
+      <p class="eyebrow">Skrining mandiri &middot; adaptasi DASS-21</p>
+      <h1 class="intro-title">Sebelum lanjut kuliah hari ini,<br>bagaimana kabarmu minggu ini?</h1>
+      <p class="intro-lede">Isi 21 pernyataan singkat untuk melihat gambaran kondisi depresi, kecemasan, dan stresmu selama seminggu terakhir. Hasilnya langsung muncul dengan skor, penjelasan, dan saran yang sesuai.</p>
+
+      <div class="meta-row">
+        <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Sekitar 4–5 menit</div>
+        <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg> 21 pernyataan</div>
+        <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9Z"/></svg> Data diproses di perangkatmu saja</div>
+      </div>
+
+      <ul class="about-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg><span>Berbasis DASS-21 (Lovibond &amp; Lovibond), instrumen skrining yang umum dipakai untuk mengukur gejala depresi, kecemasan, dan stres.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg><span>Jawab berdasarkan apa yang benar-benar kamu rasakan atau alami selama <strong>satu minggu terakhir</strong>, bukan sepanjang hidupmu.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 13 4 4L19 7"/></svg><span>Tidak ada jawaban benar atau salah — jawab sejujurnya untuk hasil yang paling bermanfaat buatmu.</span></li>
+      </ul>
+
+      <div class="notice warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <div class="notice-b"><strong>Ini bukan alat diagnosis</strong>Hasil skrining ini hanya gambaran awal dan tidak menggantikan pemeriksaan oleh dokter, psikolog, atau psikiater. Untuk diagnosis dan penanganan yang tepat, konsultasikan kondisimu dengan tenaga profesional.</div>
+      </div>
+
+      <div style="margin-top:26px;">
+        <button class="btn btn-primary btn-block" id="btnStart" type="button">
+          Mulai assessment
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="screen-quiz">
+    <div class="card">
+      <span class="dimtag" id="qDimTag">Stres</span>
+      <h2 class="q-text" id="qText">—</h2>
+      <p class="q-sub">Seberapa sesuai pernyataan ini denganmu selama <strong>satu minggu terakhir</strong>?</p>
+
+      <div class="options" id="qOptions"></div>
+
+      <div class="qnav">
+        <button class="btn btn-ghost" id="btnBack" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Kembali
+        </button>
+        <button class="btn btn-primary" id="btnNext" type="button" disabled>Lanjut
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="screen-results">
+    <div class="card">
+      <p class="eyebrow">Hasil skrining kamu</p>
+      <h2 class="res-title">Ini gambaran kondisimu minggu ini</h2>
+      <p class="res-lede">Skor di bawah menunjukkan tingkat keparahan gejala relatif terhadap norma DASS-21, bukan diagnosis klinis.</p>
+
+      <div class="crisis" id="crisisBox">
+        <div class="crisis-head" id="crisisHead"></div>
+        <p id="crisisText"></p>
+        <div class="hotlines">
+          <div class="hotline">
+            <div><div class="h-name">Healing119.id (SEJIWA / Kemenkes)</div><div class="h-desc">Layanan konseling psikologis gratis, telepon atau chat</div></div>
+            <div class="h-num">119 ext. 8</div>
+          </div>
+          <div class="hotline">
+            <div><div class="h-name">LISA – Layanan Sahabat Jiwa</div><div class="h-desc">24 jam, telepon/WhatsApp, Bahasa Indonesia</div></div>
+            <div class="h-num">0811-3855-472</div>
+          </div>
+          <div class="hotline">
+            <div><div class="h-name">Darurat mengancam nyawa</div><div class="h-desc">Ambulans / kondisi darurat</div></div>
+            <div class="h-num">119 / 112</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scorecards" id="scoreCards"></div>
+
+      <div class="disclaimer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+        <div>Hasil ini bukan diagnosis medis atau psikologis. DASS-21 adalah alat skrining, bukan alat penegak diagnosis. Untuk pemeriksaan, diagnosis, dan rencana penanganan yang tepat, temui dokter, psikolog klinis, atau psikiater — terutama bila skormu di kategori Berat atau Sangat Berat, atau bila keluhan ini sudah mengganggu aktivitas sehari-harimu.</div>
+      </div>
+
+      <div class="res-actions">
+        <button class="btn btn-primary" id="btnRestart" type="button">Ulangi assessment</button>
+        <button class="btn btn-ghost" id="btnHelpBottom" type="button">Lihat semua kontak bantuan</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="footnote">
+    Kuesioner: adaptasi tidak resmi dari DASS-21 (Lovibond &amp; Lovibond, 1995), untuk tujuan edukasi &amp; pemantauan diri.<br>
+    Kontak bantuan bersumber dari Healing119.id/Kemenkes dan Into The Light Indonesia, diverifikasi Agustus 2026 — nomor dapat berubah, cek ulang bila perlu.
+  </p>
+</div>
+
+<!-- CRISIS MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Tutup" type="button">&times;</button>
+    <h3 style="font-size:1.2rem;margin-bottom:6px;">Bantuan tersedia sekarang</h3>
+    <p style="font-size:.87rem;color:var(--ink-secondary);margin-bottom:16px;">Kamu tidak harus menunggu sampai selesai mengisi assessment. Kalau kamu butuh bicara dengan seseorang sekarang, hubungi salah satu layanan ini:</p>
+    <div class="hotlines">
+      <div class="hotline">
+        <div><div class="h-name">Healing119.id (SEJIWA / Kemenkes)</div><div class="h-desc">Gratis, telepon atau chat di healing119.id</div></div>
+        <div class="h-num">119 ext. 8</div>
+      </div>
+      <div class="hotline">
+        <div><div class="h-name">LISA – Layanan Sahabat Jiwa</div><div class="h-desc">24 jam, telepon/WhatsApp (Indonesia)</div></div>
+        <div class="h-num">0811-3855-472</div>
+      </div>
+      <div class="hotline">
+        <div><div class="h-name">LISA – English line</div><div class="h-desc">24 hours, call/WhatsApp</div></div>
+        <div class="h-num">0811-3815-472</div>
+      </div>
+      <div class="hotline">
+        <div><div class="h-name">Darurat mengancam nyawa</div><div class="h-desc">Ambulans / situasi darurat</div></div>
+        <div class="h-num">119 / 112</div>
+      </div>
+    </div>
+    <p style="font-size:.8rem;color:var(--ink-faint);margin-top:14px;">Kamu juga bisa menghubungi layanan konseling kampusmu atau orang yang kamu percaya.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = [
+    {t:"Saya merasa sulit untuk menenangkan diri", d:"S"},
+    {t:"Saya menyadari mulut saya terasa kering", d:"A"},
+    {t:"Saya sama sekali tidak dapat merasakan perasaan positif", d:"D"},
+    {t:"Saya mengalami kesulitan bernapas (misalnya napas jadi cepat atau sesak, padahal tidak beraktivitas fisik)", d:"A"},
+    {t:"Saya merasa sulit untuk memulai melakukan sesuatu", d:"D"},
+    {t:"Saya cenderung bereaksi berlebihan terhadap suatu situasi", d:"S"},
+    {t:"Saya mengalami gemetar, misalnya pada tangan", d:"A"},
+    {t:"Saya merasa telah menghabiskan banyak energi karena cemas/gugup", d:"S"},
+    {t:"Saya khawatir dengan situasi yang mungkin membuat saya panik dan mempermalukan diri sendiri", d:"A"},
+    {t:"Saya merasa tidak punya sesuatu untuk dinantikan", d:"D"},
+    {t:"Saya merasa diri saya mudah gelisah", d:"S"},
+    {t:"Saya merasa sulit untuk bersantai", d:"S"},
+    {t:"Saya merasa sedih dan murung", d:"D"},
+    {t:"Saya tidak tahan terhadap apa pun yang menghalangi saya menyelesaikan yang sedang saya kerjakan", d:"S"},
+    {t:"Saya merasa mendekati kepanikan", d:"A"},
+    {t:"Saya tidak dapat merasa antusias tentang hal apa pun", d:"D"},
+    {t:"Saya merasa bahwa saya tidak begitu berharga sebagai seseorang", d:"D"},
+    {t:"Saya merasa diri saya cukup mudah tersinggung", d:"S"},
+    {t:"Saya menyadari denyut jantung saya meskipun tidak beraktivitas fisik (mis. berdebar lebih cepat/tidak beraturan)", d:"A"},
+    {t:"Saya merasa takut tanpa alasan yang jelas", d:"A"},
+    {t:"Saya merasa bahwa hidup ini tidak berarti", d:"D"}
+  ];
+
+  var OPTIONS = [
+    {v:0, label:"Tidak sesuai dengan saya sama sekali"},
+    {v:1, label:"Sesuai sampai tingkat tertentu, atau kadang-kadang"},
+    {v:2, label:"Sesuai sampai tingkat yang cukup, atau lumayan sering"},
+    {v:3, label:"Sangat sesuai dengan saya, atau hampir setiap saat"}
+  ];
+
+  var DIM_NAMES = {D:"Depresi", A:"Kecemasan", S:"Stres"};
+  var BANDS = {
+    D: [9,13,20,27],
+    A: [7,9,14,19],
+    S: [14,18,25,33]
+  };
+  var BAND_LABELS = ["Normal","Ringan","Sedang","Berat","Sangat Berat"];
+  var BAND_KEYS = ["normal","ringan","sedang","berat","sangat"];
+
+  var SUGGESTIONS = {
+    D_normal: "Kecenderungan depresimu ada di kisaran normal. Pertahankan kebiasaan yang sudah mendukungmu: tidur cukup, interaksi sosial, dan waktu untuk hal yang kamu nikmati.",
+    D_ringan: "Ada tanda suasana hati yang sedikit menurun. Coba selipkan satu aktivitas kecil yang menyenangkan setiap hari, dan perhatikan pola tidur serta makanmu minggu ini.",
+    D_sedang: "Rasa sedih atau kehilangan minat cukup sering muncul. Ini saat yang baik untuk bicara dengan konselor kampus atau orang yang kamu percaya — jangan tunggu sampai memberat.",
+    D_berat: "Skor menunjukkan gejala depresi yang cukup signifikan. Sangat disarankan berkonsultasi dengan psikolog atau psikiater dalam waktu dekat untuk evaluasi dan dukungan yang tepat.",
+    D_sangat: "Skor menunjukkan gejala depresi yang berat. Sangat disarankan segera menghubungi tenaga profesional atau layanan bantuan di atas — kamu tidak perlu melewati ini sendirian.",
+    A_normal: "Tingkat kecemasanmu ada di kisaran normal. Latihan napas sederhana tetap bisa membantu menghadapi masa-masa padat seperti minggu ujian.",
+    A_ringan: "Ada tanda kecemasan ringan. Teknik pernapasan lambat atau grounding 5-4-3-2-1 bisa membantu meredakan gejala fisik seperti jantung berdebar atau napas cepat.",
+    A_sedang: "Kecemasan tampak cukup mengganggu keseharianmu. Pertimbangkan konseling untuk mempelajari cara mengelola kecemasan yang lebih terstruktur.",
+    A_berat: "Skor kecemasanmu tinggi. Gejala fisik yang sering muncul sebaiknya dikonsultasikan ke psikolog/psikiater; bila gejala fisiknya berat, periksa juga ke dokter untuk memastikan tidak ada penyebab medis lain.",
+    A_sangat: "Kecemasanmu berada di level sangat berat. Segera cari bantuan profesional, atau hubungi layanan darurat di atas bila kamu merasa sangat tidak terkendali.",
+    S_normal: "Tingkat stresmu terkelola dengan baik. Tetap jaga keseimbangan antara akademik, istirahat, dan waktu untuk dirimu sendiri.",
+    S_ringan: "Kamu sedikit lebih mudah tegang dari biasanya. Coba selingi waktu belajar dengan jeda singkat setiap 45–60 menit.",
+    S_sedang: "Beban akademik atau tekanan lain tampak cukup membebani. Coba evaluasi ulang prioritas tugasmu, dan jangan ragu bicarakan tenggat ke dosen bila memang dibutuhkan.",
+    S_berat: "Level stresmu tinggi dan berisiko memengaruhi kesehatan fisik serta kualitas belajarmu. Bicarakan bebanmu dengan konselor kampus atau orang terdekat, dan pertimbangkan menunda komitmen yang bisa ditunda.",
+    S_sangat: "Stresmu berada di level sangat berat — kondisi ini sebaiknya segera ditangani bersama tenaga profesional, sebelum berdampak lebih jauh ke kesehatanmu."
+  };
+
+  var state = { index:0, answers: new Array(QUESTIONS.length).fill(null) };
+
+  var el = {
+    intro: document.getElementById("screen-intro"),
+    quiz: document.getElementById("screen-quiz"),
+    results: document.getElementById("screen-results"),
+    progressWrap: document.getElementById("progressWrap"),
+    progressFill: document.getElementById("progressFill"),
+    progressText: document.getElementById("progressText"),
+    qDimTag: document.getElementById("qDimTag"),
+    qText: document.getElementById("qText"),
+    qOptions: document.getElementById("qOptions"),
+    btnStart: document.getElementById("btnStart"),
+    btnBack: document.getElementById("btnBack"),
+    btnNext: document.getElementById("btnNext"),
+    btnRestart: document.getElementById("btnRestart"),
+    scoreCards: document.getElementById("scoreCards"),
+    crisisBox: document.getElementById("crisisBox"),
+    crisisHead: document.getElementById("crisisHead"),
+    crisisText: document.getElementById("crisisText"),
+    modalBackdrop: document.getElementById("modalBackdrop"),
+    modalClose: document.getElementById("modalClose"),
+    btnHelpTop: document.getElementById("btnHelpTop"),
+    btnHelpBottom: document.getElementById("btnHelpBottom")
+  };
+
+  function showScreen(name){
+    [el.intro, el.quiz, el.results].forEach(function(s){ s.classList.remove("active"); });
+    el[name].classList.add("active");
+    el.progressWrap.classList.toggle("show", name === "quiz");
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+
+  function renderQuestion(){
+    var i = state.index;
+    var q = QUESTIONS[i];
+    el.qDimTag.textContent = DIM_NAMES[q.d];
+    el.qText.textContent = q.t;
+    el.progressFill.style.width = ((i)/QUESTIONS.length*100) + "%";
+    el.progressText.textContent = "Pertanyaan " + (i+1) + " dari " + QUESTIONS.length;
+
+    el.qOptions.innerHTML = "";
+    OPTIONS.forEach(function(opt){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt" + (state.answers[i] === opt.v ? " selected" : "");
+      btn.innerHTML = '<span class="dot"></span><span class="val">' + opt.v + '</span><span>' + opt.label + '</span>';
+      btn.addEventListener("click", function(){
+        state.answers[i] = opt.v;
+        renderQuestion();
+      });
+      el.qOptions.appendChild(btn);
+    });
+
+    el.btnBack.disabled = i === 0;
+    el.btnBack.style.visibility = i === 0 ? "hidden" : "visible";
+    el.btnNext.disabled = state.answers[i] === null;
+    el.btnNext.innerHTML = (i === QUESTIONS.length - 1 ? "Lihat hasil" : "Lanjut") +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  }
+
+  function severityIndex(dim, scaled){
+    var b = BANDS[dim];
+    for (var k=0;k<b.length;k++){ if (scaled <= b[k]) return k; }
+    return 4;
+  }
+
+  function computeAndRenderResults(){
+    var sums = {D:0, A:0, S:0};
+    QUESTIONS.forEach(function(q, idx){ sums[q.d] += (state.answers[idx] || 0); });
+
+    var dims = ["D","A","S"];
+    var results = {};
+    dims.forEach(function(d){
+      var scaled = sums[d] * 2;
+      var sevIdx = severityIndex(d, scaled);
+      results[d] = { scaled: scaled, sevIdx: sevIdx, sevLabel: BAND_LABELS[sevIdx], key: BAND_KEYS[sevIdx] };
+    });
+
+    // Safety flag: depression severe/extremely severe, or high score on
+    // "no positive feeling" / "life meaningless" items.
+    var item3 = state.answers[2] || 0;
+    var item21 = state.answers[20] || 0;
+    var flagged = results.D.sevIdx >= 3 || item3 >= 2 || item21 >= 2;
+
+    if (flagged){
+      el.crisisBox.className = "crisis flagged";
+      el.crisisHead.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><h3>Prioritaskan bicara dengan seseorang sekarang</h3>';
+      el.crisisText.textContent = "Beberapa jawabanmu menunjukkan pola yang sebaiknya tidak ditunda sendirian. Kamu tidak sendirian — hubungi salah satu layanan berikut sekarang, atau orang terdekat yang kamu percaya:";
+    } else {
+      el.crisisBox.className = "crisis calm";
+      el.crisisHead.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9Z"/></svg><h3>Bantuan selalu tersedia bila kamu membutuhkannya</h3>';
+      el.crisisText.textContent = "Skrining ini hanya gambaran awal. Kapan pun kamu merasa butuh teman bicara, layanan berikut siap membantu, gratis dan rahasia:";
+    }
+
+    el.scoreCards.innerHTML = "";
+    dims.forEach(function(d){
+      var r = results[d];
+      var b = BANDS[d];
+      var bounds = [0, b[0], b[1], b[2], b[3], 42];
+      var segStyle = { normal:"var(--st-normal)", ringan:"var(--st-ringan)", sedang:"var(--st-sedang)", berat:"var(--st-berat)", sangat:"var(--st-sangat)" };
+      var segsHtml = "";
+      for (var k=0;k<5;k++){
+        var w = (bounds[k+1]-bounds[k])/42*100;
+        segsHtml += '<div class="seg" style="width:' + w + '%;background:' + segStyle[BAND_KEYS[k]] + '"></div>';
+      }
+      var markerPct = Math.min(100, (r.scaled/42*100));
+      var badgeBg = "var(--st-" + r.key + "-soft)";
+      var badgeFg = "var(--st-" + r.key + ")";
+
+      var card = document.createElement("div");
+      card.className = "scorecard";
+      card.innerHTML =
+        '<div class="sc-top">' +
+          '<div><div class="sc-name">' + DIM_NAMES[d] + '</div><span class="sc-badge" style="background:' + badgeBg + ';color:' + badgeFg + '">' + r.sevLabel + '</span></div>' +
+          '<div class="sc-score"><div class="n">' + r.scaled + '<span class="max"> / 42</span></div></div>' +
+        '</div>' +
+        '<div class="meter">' + segsHtml + '<div class="marker" style="left:' + markerPct + '%"></div></div>' +
+        '<div class="meter-labels"><span>Normal</span><span>Ringan</span><span>Sedang</span><span>Berat</span><span>Sangat berat</span></div>' +
+        '<p class="sc-text">' + SUGGESTIONS[d + "_" + r.key] + '</p>';
+      el.scoreCards.appendChild(card);
+    });
+
+    showScreen("results");
+  }
+
+  function openModal(){ el.modalBackdrop.classList.add("show"); }
+  function closeModal(){ el.modalBackdrop.classList.remove("show"); }
+
+  el.btnStart.addEventListener("click", function(){
+    state.index = 0;
+    renderQuestion();
+    showScreen("quiz");
+  });
+
+  el.btnBack.addEventListener("click", function(){
+    if (state.index > 0){ state.index--; renderQuestion(); }
+  });
+
+  el.btnNext.addEventListener("click", function(){
+    if (state.answers[state.index] === null) return;
+    if (state.index < QUESTIONS.length - 1){
+      state.index++;
+      renderQuestion();
+    } else {
+      computeAndRenderResults();
+    }
+  });
+
+  el.btnRestart.addEventListener("click", function(){
+    state.index = 0;
+    state.answers = new Array(QUESTIONS.length).fill(null);
+    showScreen("intro");
+  });
+
+  el.btnHelpTop.addEventListener("click", openModal);
+  el.btnHelpBottom.addEventListener("click", openModal);
+  el.modalClose.addEventListener("click", closeModal);
+  el.modalBackdrop.addEventListener("click", function(e){ if (e.target === el.modalBackdrop) closeModal(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeModal(); });
+})();
+</script>
+
+</body>
+</html>
